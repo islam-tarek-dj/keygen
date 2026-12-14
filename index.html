@@ -3,69 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Islam Tarek Pro DJ — Key Generator</title>
+<title>مولد أكواد التفعيل | إسلام طارق Pro DJ</title>
 <style>
   body {
     margin: 0; padding: 20px; background: #07090f; color: #f8fafc;
-    font-family: 'Segoe UI', Tahoma, sans-serif; display: flex;
-    align-items: center; justify-content: center; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
   }
-  .box {
+  .card {
     width: 100%; max-width: 440px; background: #111624;
     border: 1px solid #232d45; border-top: 3px solid #f59e0b;
-    border-radius: 14px; padding: 24px; text-align: center;
+    border-radius: 16px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
   }
-  h2 { margin: 0 0 6px; color: #00e5ff; font-size: 19px; }
-  p { font-size: 12px; color: #94a3b8; margin: 0 0 16px; }
-  input {
-    width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #232d45;
-    background: #0b0f19; color: #fff; font-family: Consolas, monospace;
-    font-size: 15px; text-align: center; direction: ltr; margin-bottom: 12px;
+  h2 { margin: 0 0 6px; font-size: 18px; color: #00e5ff; text-align: center; }
+  p { margin: 0 0 16px; font-size: 12px; color: #94a3b8; text-align: center; }
+  label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #cbd5e1; }
+  input, select {
+    width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px;
+    border: 1px solid #2a3655; background: #0a0e18; color: #fff;
+    font-size: 14px; font-family: monospace; margin-bottom: 14px; direction: ltr;
   }
   button {
-    width: 100%; padding: 11px; border-radius: 8px; border: none;
-    background: #10b981; color: #04130d; font-weight: 800; font-size: 14px; cursor: pointer;
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    background: linear-gradient(90deg, #00e5ff, #38bdf8); color: #041018;
+    font-weight: 800; font-size: 15px; cursor: pointer;
   }
-  .result {
-    margin-top: 16px; padding: 12px; background: #060911;
-    border: 1px dashed #10b981; border-radius: 10px; display: none;
+  .out-box {
+    margin-top: 16px; background: #060911; border: 1px dashed #10b981;
+    border-radius: 10px; padding: 14px; text-align: center; display: none;
   }
-  .key {
-    font-family: Consolas, monospace; font-size: 17px; font-weight: 800;
-    color: #10b981; letter-spacing: 1px; direction: ltr; margin-bottom: 8px;
+  .key-val {
+    font-family: monospace; font-size: 15px; font-weight: 800; color: #34d399;
+    word-break: break-all; margin: 8px 0; direction: ltr; user-select: all;
+  }
+  .copy-btn {
+    background: #10b981; color: #04130d; padding: 8px 16px;
+    font-size: 12px; width: auto; margin-top: 6px;
   }
 </style>
 </head>
 <body>
-<div class="box">
-  <h2>مولد مفاتيح التفعيل — إسلام طارق</h2>
-  <p>أداة خاصة بيك لإصدار مفتاح تفعيل مرتبط بجهاز عميل واحد فقط</p>
-  <input type="text" id="devInput" placeholder="الصق كود جهاز العميل هنا (ITDJ-XXXX-XXXX-XXXX)">
-  <button onclick="generateKey()">توليد مفتاح التفعيل</button>
-  <div class="result" id="resBox">
-    <div class="key" id="outKey"></div>
-    <button style="background:#00e5ff; color:#041018;" onclick="copyOut()">نسخ المفتاح لإرساله للعميل</button>
+<div class="card">
+  <h2>🔑 مولد أكواد Pro DJ Studio</h2>
+  <p>إدارة التراخيص — إسلام طارق (01019631902)</p>
+
+  <label>كود بصمة موبايل العميل (Device ID):</label>
+  <input type="text" id="devIdInput" placeholder="ITDJ-XXXX-XXXX-XXXX">
+
+  <label>مدة التفعيل:</label>
+  <select id="planSelect" style="font-family:sans-serif; direction:rtl;">
+    <option value="7" selected>⏳ 7 أيام (نسخة تجريبية)</option>
+    <option value="30">📅 30 يوم (اشتراك شهري)</option>
+    <option value="90">🗓️ 90 يوم (3 شهور)</option>
+    <option value="0">♾️ مدى الحياة (نسخة كاملة)</option>
+  </select>
+
+  <button onclick="generateKey()">توليد كود التفعيل</button>
+
+  <div class="out-box" id="outBox">
+    <div style="font-size:11px; color:#94a3b8;" id="expInfo"></div>
+    <div class="key-val" id="generatedKey"></div>
+    <button class="copy-btn" onclick="copyKey()">نسخ الكود للعميل</button>
   </div>
 </div>
 
 <script>
   const SECRET_SALT = 'ISLAM_TAREK_PRO_DJ_01019631902_SECRET_KEY_2026';
 
-  async function generateKey() {
-    const cleanId = document.getElementById('devInput').value.trim().toUpperCase();
-    if (!cleanId) return;
-    const data = new TextEncoder().encode(`${cleanId}::${SECRET_SALT}`);
-    const hashBuf = await crypto.subtle.digest('SHA-256', data);
-    const hex = Array.from(new Uint8Array(hashBuf))
-      .map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const key = `PRO-${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
-    document.getElementById('outKey').textContent = key;
-    document.getElementById('resBox').style.display = 'block';
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
   }
 
-  function copyOut() {
-    navigator.clipboard.writeText(document.getElementById('outKey').textContent);
-    alert('تم نسخ مفتاح التفعيل بنجاح!');
+  async function generateKey() {
+    const devId = document.getElementById('devIdInput').value.trim().toUpperCase();
+    if (!devId) return alert('اكتب كود بصمة موبايل العميل الأول!');
+
+    const days = parseInt(document.getElementById('planSelect').value, 10);
+    let planTag = 'PROLIFE';
+    let expHex = '0';
+    let infoText = 'صلاحية: مدى الحياة';
+
+    if (days > 0) {
+      planTag = 'PRO' + days;
+      const expDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+      expHex = expDate.getTime().toString(16).toUpperCase();
+      infoText = `ينتهي في: ${expDate.toLocaleDateString('ar-EG')} الساعة ${expDate.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    const sigHash = await sha256Hex(`${devId}::${planTag}::${expHex}::${SECRET_SALT}`);
+    const finalKey = `${planTag}-${expHex}-${sigHash.slice(0, 12)}`;
+
+    document.getElementById('expInfo').textContent = infoText;
+    document.getElementById('generatedKey').textContent = finalKey;
+    document.getElementById('outBox').style.display = 'block';
+  }
+
+  function copyKey() {
+    const txt = document.getElementById('generatedKey').textContent;
+    navigator.clipboard.writeText(txt);
+    alert('تم نسخ الكود بنجاح!');
   }
 </script>
 </body>
